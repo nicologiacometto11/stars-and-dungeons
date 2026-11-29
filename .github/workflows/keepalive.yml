@@ -22,3 +22,7 @@ jobs:
             -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}')
           echo "Risposta $codice: $(cat /tmp/risposta)"
           if [ "$codice" != "200" ]; then exit 1; fi
+          # anche una lettura dalla tabella e una chiamata al servizio di login, per avere più attività
+          curl -sS -m 30 -o /dev/null -w 'Lettura tabella %{http_code}\n' "$URL/rest/v1/characters?select=user_id&limit=1" \
+            -H "apikey: $KEY" || true
+          curl -sS -m 30 -o /dev/null -w 'Auth %{http_code}\n' "$URL/auth/v1/health" -H "apikey: $KEY" || true

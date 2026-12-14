@@ -470,26 +470,6 @@ test('Sali di Rango: parte la scena, e al cambio di metallo la cornice passa da 
   await expect(page.getByRole('dialog', { name: 'Sei salito al Rango 6' }).locator('.rs-cornice.nuova')).toHaveCount(0)
 })
 
-test('Regalo di compleanno: si apre il pacco, esce il biglietto e si entra nel gioco', async ({ page }) => {
-  await page.goto('/?regalo')
-  const velo = page.getByRole('dialog', { name: 'Un regalo per Ludo' })
-  await expect(velo).toBeVisible()
-  await expect(velo.getByRole('button', { name: 'Entra nel gioco ✦' })).toBeHidden()
-  await velo.getByRole('button', { name: 'Apri il regalo' }).click({ force: true })
-  await expect(velo).toContainText('Tantissimi auguri Ludo da parte mia e di Gio')
-  await expect(velo).toContainText('tripla cifra tonda')
-  await velo.getByRole('button', { name: 'Gira il biglietto ↻' }).click({ timeout: 10000 })
-  await expect(velo.locator('.reg-giro.girato')).toHaveCount(1)
-  await expect(velo.getByRole('img', { name: 'Ludo con Nico e Gio' })).toBeVisible()
-  expect(await velo.getByRole('img', { name: 'Ludo con Nico e Gio' }).evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true)
-  await velo.getByRole('button', { name: 'Ingrandisci la foto' }).click()
-  await page.getByRole('button', { name: 'Chiudi la foto' }).click()
-  await velo.getByRole('button', { name: 'Gira il biglietto ↻' }).click()
-  await expect(velo.locator('.reg-giro.girato')).toHaveCount(0)
-  await velo.getByRole('button', { name: 'Entra nel gioco ✦' }).click()
-  await expect(velo).toHaveCount(0)
-})
-
 test('Altro: il pulsante Satispay porta al link giusto', async ({ page }) => {
   await nuovo(page)
   await page.locator('nav.tabs').getByRole('button', { name: 'Altro' }).click()

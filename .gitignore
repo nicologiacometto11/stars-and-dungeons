@@ -10,3 +10,16 @@ e2e/tests/_shot*
 
 # immagini sorgenti originali (non pubblicare)
 _originali/
+
+# file di sistema del Mac
+.DS_Store
+
+# altre varianti di .env (es. .env.local), tenendo l'esempio
+.env.*
+!.env.example
+
+# log
+*.log
+
+# doppioni creati dal Mac (es. "Regalo 2.jsx")
+* 2.*

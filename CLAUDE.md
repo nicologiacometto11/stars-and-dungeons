@@ -6,11 +6,11 @@ La fonte delle regole è il documento Word "Word Nico Stars&Dungeons.docx" (nel 
 
 ## Stato attuale
 
-Prima versione completa e funzionante in build (`npm run build` ok). I calcoli sono stati verificati con uno script su una scheda di prova, ma **l'interfaccia non è ancora stata provata a mano in un browser**: il primo giro di test dei flussi (crea scheda, assegna punti, compra, equipaggia, forgia, bestiario) è la prossima cosa da fare. Supabase non è ancora configurato: senza `.env` l'app gira in modalità locale (localStorage).
+App online e in uso nelle partite: https://nicologiacometto11.github.io/stars-and-dungeons/ (repository **pubblico**). Supabase configurato, Tavolo e vista Master completi. Senza `.env` l'app gira in modalità locale (localStorage).
 
 ## Stack e comandi
 
-React 18 + Vite 5, `@supabase/supabase-js` per auth e database. Deploy previsto su Netlify.
+React 18 + Vite 5, `@supabase/supabase-js` per auth e database. Deploy su GitHub Pages: ogni push su `main` pubblica il sito (`.github/workflows/deploy.yml`, con i secret `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`). Prima di un push fare `git pull` (c'è il commit mensile automatico).
 
 ```
 npm install
@@ -19,23 +19,26 @@ npm run build
 npm run verifica # controlli automatici su calcoli e schermate: da lanciare prima di ogni push
 ```
 
-Supabase: eseguire `supabase/schema.sql` (tabella `characters`, una riga per utente, jsonb `data`, RLS solo proprietario). Copiare `.env.example` in `.env` con `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`. Per i test disattivare "Confirm email" in Authentication.
+Supabase (piano gratuito): eseguire `supabase/schema.sql`, poi gli script del Tavolo e `keepalive.sql` (vedi sotto). `schema.sql` crea la tabella `characters` (una riga per utente, jsonb `data`, RLS solo proprietario). Copiare `.env.example` in `.env` con `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`. Per i test disattivare "Confirm email" in Authentication.
 
 ## Struttura
 
 ```
 src/App.jsx              sessione, caricamento/salvataggio (debounce 700 ms), tab
-src/components/          Auth, Sheet (scheda), Zodiac (ruota), Shop, Inventory,
-                         Bestiary, Craft, Receive, ItemCard
+src/components/          Auth, Sheet (scheda), Zodiac, Shop, Inventory, Sagoma, Bestiary,
+                         Craft, Receive, ItemCard, Abilities, Tavolo, Master e altri
 src/lib/rules.js         TUTTI i calcoli derivati + helper inventario + normalizza()
 src/lib/store.js         Supabase o localStorage, export JSON
 src/lib/supabase.js      client (null se env mancanti = modalità locale)
+src/lib/tavolo.js        partita condivisa (useTavolo)
+src/lib/studi.js         studi e mostri incontrati in comune
 src/data/zodiac.js       12 segni, soglie 1/2/4/6/8/10, Ofiuco, categorie
 src/data/items.js        armi e oggetti (C/B/A, speciali, S, zodiaco, elementi, craft)
 src/data/craft.js        materiali per grado e ricette (armi A e S), Galaxis
 src/data/monsters.js     bestiario in formato testo, una riga per mostro
 src/data/ambienti.json   mappe e immagini luoghi per ambiente
 public/images/monsters/<id>.webp          id = nome in minuscolo con trattini
+public/images/oggetti/<id>.webp           id elencato in immagini-oggetti.json
 public/images/ambienti/<ambiente>/        mappa.webp + luoghi
 ```
 
@@ -63,8 +66,8 @@ Tutto il resto si ricalcola con `derive()` in `rules.js`, quindi non può disall
 
 ## Decisioni prese con Nicolò
 
-- Stack: React + Vite + Supabase, deploy Netlify.
-- Vista Master e Tavolo (partita condivisa) in costruzione a fasi; un solo Master, scelto a mano nella tabella `masters`. Le schede dei giocatori non vengono mai toccate dal tavolo.
+- Stack: React + Vite + Supabase, deploy GitHub Pages.
+- Vista Master e Tavolo (partita condivisa); un solo Master, scelto a mano nella tabella `masters`. Le schede dei giocatori non vengono mai toccate dal tavolo.
 - Prima versione con tutte le sezioni: Scheda + Zodiaco, Negozio + Inventario, Bestiario, Craft + Ricevi.
 - Le foto di mostri e luoghi vengono dalla cartella `dungeon_luoghi-mostri` (convertite in webp, max 640 px per i mostri).
 
@@ -88,12 +91,8 @@ Nessuna.
 
 ## Cose da fare / idee
 
-- Provare a mano tutti i flussi nel browser e sistemare i bug.
-- Configurare Supabase e testare registrazione/login da due dispositivi.
-- Deploy su Netlify con le variabili d'ambiente.
-- Eventuale PWA per usarla da telefono come app.
-- Gli effetti dei consumabili (Tonico, Cosmo Liquido ecc.) sono manuali: si possono automatizzare.
-- Requisiti delle armi: "Corpo 21" e simili sono controllati sul MAX derivato; chiedere al Master se è quello che intende.
+- Gli effetti dei consumabili (Tonico ecc.) sono in gran parte manuali: si possono automatizzare.
+- Sezione "Missione" con le immagini dei luoghi (da definire con il Master).
 
 ## Convenzioni
 

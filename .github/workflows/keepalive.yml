@@ -1,10 +1,10 @@
 name: Tieni sveglio Supabase
 
 # Il piano gratuito di Supabase mette in pausa il progetto dopo una settimana senza richieste.
-# Questa chiamata parte due volte a settimana (lunedì e giovedì). Se fallisce, GitHub manda una mail.
+# Questa chiamata parte ogni giorno: due volte a settimana non bastava. Se fallisce, GitHub manda una mail.
 on:
   schedule:
-    - cron: '17 6 * * 1,4'
+    - cron: '17 6 * * *'
   workflow_dispatch:
 
 jobs:
